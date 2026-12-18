@@ -22,7 +22,7 @@ class ChatDoctorDataset(Dataset):
         random.shuffle(self.indices)
 
 
-        self.tokenizer = AutoTokenizer.from_pretrained(configs.model.model_path, token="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")
+        self.tokenizer = AutoTokenizer.from_pretrained(configs.model.model_path)  # auth via HF_TOKEN env var
         if tokenizer_requires_pad_token(configs): 
             self.tokenizer.pad_token = '[PAD]'
             self.tokenizer.pad_token_id = 0

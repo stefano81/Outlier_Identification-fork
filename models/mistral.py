@@ -11,7 +11,7 @@ class MistralFinetunePipeline(nn.Module):
         
         self.device = configs.run.device
         self.context_len = configs.dataset.context_len
-        self.model = AutoModelForCausalLM.from_pretrained(configs.model.model_path, device_map=self.device, token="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", cache_dir=CACHE_PATH)
+        self.model = AutoModelForCausalLM.from_pretrained(configs.model.model_path, device_map=self.device, cache_dir=CACHE_PATH)  # auth via HF_TOKEN env var
         self.task = "seq2seq"
 
         if configs.dataset.type in ["imdb", "imdb_pizza"]: 
