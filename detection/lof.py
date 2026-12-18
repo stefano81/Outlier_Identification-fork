@@ -1,10 +1,10 @@
 import json
+import numpy as np
 import pandas as pd
 import os
 from prov4ml.utils.prov_getters import *
 from sklearn.neighbors import LocalOutlierFactor
-from detection.common import compute_metrics
-from configs.run_configs import RunConfig
+from configs.run_configs import RunConfig, get_outlier_percentage
 from configs.paths import CACHE_PATH, DST_CSV_PATH
 from sklearn.metrics import precision_recall_fscore_support
 from sklearn.decomposition import PCA
@@ -67,7 +67,7 @@ def compute_bruteforce_accuracy(configs : RunConfig, create_chart=False, id_exp=
         })
 
     res = pd.DataFrame(res, index=window_sizes)
-    dstfilename = f"LOF_{configs.model.type}_{configs.dataset.type}_{configs.dataset.outlier_percentage}_bs{configs.dataset.batch_size}"
+    dstfilename = f"LOF_{configs.model.type}_{configs.dataset.type}_{get_outlier_percentage(configs)}_bs{configs.dataset.batch_size}"
     res.to_csv(f"{DST_CSV_PATH}/{dstfilename}.csv")
 
     if create_chart: 

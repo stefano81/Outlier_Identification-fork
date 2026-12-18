@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.cluster import DBSCAN
 from prov4ml.utils.prov_getters import *
 from detection.common import compute_metrics, get_metrics_from_config, get_filtered_metric, plot_f1_chart
-from configs.run_configs import RunConfig
+from configs.run_configs import RunConfig, get_outlier_percentage
 from configs.paths import CACHE_PATH, DST_CSV_PATH
 import pandas as pd
 from sklearn.decomposition import PCA
@@ -78,7 +78,7 @@ def compute_bruteforce_accuracy(configs : RunConfig, create_chart=False, id_exp=
         })
 
     res = pd.DataFrame(res, index=window_sizes)
-    dstfilename = f"DBSCAN_{configs.model.type}_{configs.dataset.type}_{configs.dataset.outlier_percentage}"
+    dstfilename = f"DBSCAN_{configs.model.type}_{configs.dataset.type}_{get_outlier_percentage(configs)}"
     res.to_csv(f"{DST_CSV_PATH}/{dstfilename}.csv")
 
     if create_chart: 

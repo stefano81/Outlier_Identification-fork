@@ -5,7 +5,7 @@ import os
 from prov4ml.utils.prov_getters import *
 import scipy.stats as stats
 from detection.common import compute_metrics, get_metrics_from_config, get_filtered_metric, plot_f1_chart
-from configs.run_configs import RunConfig
+from configs.run_configs import RunConfig, get_outlier_percentage
 from configs.paths import CACHE_PATH, DST_CSV_PATH
 from sklearn.decomposition import PCA
 from sklearn import preprocessing
@@ -84,7 +84,7 @@ def compute_bruteforce_accuracy(configs : RunConfig, create_chart=False, id_exp=
         })
 
     res = pd.DataFrame(res, index=window_sizes)
-    dstfilename = f"WLF_{configs.model.type}_{configs.dataset.type}_{configs.dataset.outlier_percentage}_bs{configs.dataset.batch_size}"
+    dstfilename = f"WLF_{configs.model.type}_{configs.dataset.type}_{get_outlier_percentage(configs)}_bs{configs.dataset.batch_size}"
     res.to_csv(f"{DST_CSV_PATH}/{dstfilename}.csv")
 
     if create_chart: 

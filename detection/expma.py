@@ -1,11 +1,10 @@
 from prov4ml.utils.prov_getters import *
 import json
 import os
-from configs.run_configs import RunConfig
+from configs.run_configs import RunConfig, get_outlier_percentage
 from sklearn.decomposition import PCA
 import pandas as pd
 import numpy as np
-from configs.run_configs import RunConfig
 from configs.paths import CACHE_PATH, DST_CSV_PATH
 from sklearn.metrics import precision_recall_fscore_support
 from sklearn import preprocessing
@@ -74,7 +73,7 @@ def compute_bruteforce_accuracy(configs : RunConfig, create_chart=False, id_exp=
         })
 
     res = pd.DataFrame(res, index=range(len(res)))
-    dstfilename = f"EXPMA_{configs.model.type}_{configs.dataset.type}_{configs.dataset.outlier_percentage}"
+    dstfilename = f"EXPMA_{configs.model.type}_{configs.dataset.type}_{get_outlier_percentage(configs)}"
     res.to_csv(f"{DST_CSV_PATH}/{dstfilename}.csv")
 
     if create_chart: 

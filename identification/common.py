@@ -1,4 +1,5 @@
 
+import os
 import numpy as np
 import pandas as pd
 from configs.run_configs import RunConfig
@@ -43,6 +44,7 @@ def plot_f1_chart(res, dstfilename):
     sns.lineplot(res, x="window_size", y="f1_score", color="tab:green", label="f1_score")
     plt.ylabel("")
     plt.legend()
+    os.makedirs(DST_IMG_PATH, exist_ok=True)
     plt.savefig(f"{DST_IMG_PATH}/{dstfilename}.png")
     plt.clf()
 
@@ -52,8 +54,27 @@ def get_epochs(configs):
     else:  
         return range(configs.run.epochs)
 
-def get_value_counts_epoch_threshold(configs): 
-    if configs.identification.keep_epochs != []: 
+def get_value_counts_epoch_threshold(configs):
+    if configs.identification.keep_epochs != []:
         return len(configs.identification.keep_epochs)-1
-    else: 
+    else:
         return configs.run.epochs -1
+
+
+def get_sample_ground_truth(indices_full, outlier_values):
+    """Reconstruct per-sample ground truth from the per-batch 'Indices' and
+    'Outlier' provenance series (both sorted by time and filtered to the same
+    epochs). Returns a list of 0/1 flags indexed by dataset sample index.
+
+    This replaces the previous evaluation, which compared batch-level ground
+    truth ('batch contains an outlier') against sample-index predictions
+    taken over the batch count -- two different units, which produced
+    meaningless precision/recall/F1 values.
+    """
+    sample_gt = {}
+    n = 0
+    for idx_row, out_row in zip(indices_full["value"], outlier_values):
+        for i, o in zip(eval(idx_row), eval(out_row)):
+            sample_gt[int(i)] = 1 if o else 0
+            n = max(n, int(i) + 1)
+    return [sample_gt.get(i, 0) for i in range(n)]

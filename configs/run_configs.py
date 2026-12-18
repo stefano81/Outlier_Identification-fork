@@ -21,7 +21,8 @@ class DatasetConfigs():
         self.shuffle = get_attr_or(d["dataset"], "shuffle", True) 
         self.outlier_number = get_attr_or(d["dataset"], "outlier_number", 10)
         self.outlier_range = get_attr_or(d["dataset"], "outlier_range", 0.05)
-        self.outlier_distance = get_attr_or(d["dataset"], "outlier_distance", 0.01) 
+        self.outlier_distance = get_attr_or(d["dataset"], "outlier_distance", 0.01)
+        self.outlier_percentage = get_attr_or(d["dataset"], "outlier_percentage", None)
         self.batch_size = get_attr_or(d["dataset"], "batch_size", 32)
         self.context_len = get_attr_or(d["dataset"], "context_len", 500)
 
@@ -32,6 +33,7 @@ class RunHelpersConfig():
         self.epochs = get_attr_or(d["run"], "epochs", 3)
         self.learning_rate = get_attr_or(d["run"], "learning_rate", 1e-3)
         self.device = get_attr_or(d["run"], "device", "cuda")
+        self.seed = get_attr_or(d["run"], "seed", 42)
 
 class DetectionConfig(): 
     def __init__(self, d):
@@ -60,3 +62,13 @@ class RunConfig():
         self.run = RunHelpersConfig(d)
         self.detection = DetectionConfig(d)
         self.identification = IdentificationConfig(d)
+
+
+def get_outlier_percentage(configs : RunConfig):
+    """Outlier ratio as a fraction of the dataset. Uses the explicit
+    outlier_percentage setting when available, otherwise derives it from
+    outlier_number and the dataset size."""
+    if configs.dataset.outlier_percentage is not None:
+        return configs.dataset.outlier_percentage
+    n_samples = configs.dataset.samples_per_class * configs.dataset.classes
+    return configs.dataset.outlier_number / n_samples

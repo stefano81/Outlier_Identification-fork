@@ -1,5 +1,5 @@
 
-from configs.run_configs import RunConfig
+from configs.run_configs import RunConfig, get_outlier_percentage
 from configs.paths import CACHE_PATH
 import torchvision
 from torch import nn, optim
@@ -75,12 +75,12 @@ def get_model(configs : RunConfig):
         raise AttributeError("Model type not found")
 
 
-def get_criterion(configs : RunConfig): 
-    if configs.run.criterion == "CrossEntropyLoss": 
-        return nn.CrossEntropyLoss()
-    elif configs.run.criterion == "MSELoss": 
-        return nn.MSELoss()
-    else: 
+def get_criterion(configs : RunConfig, reduction : str = "mean"):
+    if configs.run.criterion == "CrossEntropyLoss":
+        return nn.CrossEntropyLoss(reduction=reduction)
+    elif configs.run.criterion == "MSELoss":
+        return nn.MSELoss(reduction=reduction)
+    else:
         raise AttributeError("Critetion type not found")
 
 
@@ -117,7 +117,7 @@ def get_dataset(configs: RunConfig, split="train"):
             configs.dataset.classes, 
             outlier_dist=configs.dataset.outlier_distance, 
             outlier_range=configs.dataset.outlier_range, 
-            outlier_perc=configs.dataset.outlier_percentage)
+            outlier_perc=get_outlier_percentage(configs))
 
     elif configs.dataset.type == "mnist": 
 
