@@ -18,13 +18,13 @@ class HealthCareMagicDataset(Dataset):
             self.inputs = data["input"][:configs.dataset.samples_per_class * configs.dataset.classes]
             self.indices = list(range(configs.dataset.samples_per_class * configs.dataset.classes))
             self.outputs = data["output"][:configs.dataset.samples_per_class * configs.dataset.classes]
-        else: 
+        else:
             self.indices = list(range(configs.dataset.samples_per_class))
             self.inputs = data["input"][-configs.dataset.samples_per_class:]
-            self.outputs = data["output"][:configs.dataset.samples_per_class]
+            self.outputs = data["output"][-configs.dataset.samples_per_class:]
 
         random.shuffle(self.indices)
-        self.tokenizer = AutoTokenizer.from_pretrained(configs.model.model_path, token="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")
+        self.tokenizer = AutoTokenizer.from_pretrained(configs.model.model_path)  # auth via HF_TOKEN env var
         if tokenizer_requires_pad_token(configs): 
             self.tokenizer.pad_token = '[PAD]'
             # self.tokenizer.pad_token_id = 0#self.tokenizer.eos_token_id
@@ -73,7 +73,7 @@ class HealthCareMagicChatDataset(Dataset):
         self.inputs = [sent.split("<bot>")[0].replace("<human>", "") for sent in sents]
         self.outputs = [sent.split("<bot>")[1] for sent in sents]
 
-        self.tokenizer = AutoTokenizer.from_pretrained(configs.model.model_path, token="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")
+        self.tokenizer = AutoTokenizer.from_pretrained(configs.model.model_path)  # auth via HF_TOKEN env var
         if tokenizer_requires_pad_token(configs):  
             self.tokenizer.pad_token = '[PAD]'
             self.tokenizer.pad_token_id = 0
