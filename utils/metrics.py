@@ -1,6 +1,9 @@
+import os
+
 from detection import ham, lof, zscore, expma, mahalanobis, multi_ham, dbscan, wlf
 from identification import value_counting, subsetting
 from configs.run_configs import RunConfig
+from configs.paths import DST_CSV_PATH
 
 
 def match_detection_tech(tech): 
@@ -24,8 +27,9 @@ def match_identification_tech(tech):
         case _: raise AttributeError(f">match_identification_tech({tech}) is not available")
 
 
-def calculate_metrics(configs : RunConfig, id_exp = None): 
-    # for tech in configs.detection.techniques: 
+def calculate_metrics(configs : RunConfig, id_exp = None):
+    os.makedirs(DST_CSV_PATH, exist_ok=True)
+    # for tech in configs.detection.techniques:
     #    match_tech(tech).compute_accuracy(configs)
     
     # voting_aggregation.compute_accuracy(configs, OUTLIER_FP_RATIO=0.1)

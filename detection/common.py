@@ -1,4 +1,6 @@
 
+import os
+
 import numpy as np
 import pandas as pd
 from configs.run_configs import RunConfig
@@ -42,5 +44,6 @@ def plot_f1_chart(res, dstfilename):
     sns.lineplot(res, x="window_size", y="f1_score", color="tab:green", label="f1_score")
     plt.ylabel("")
     plt.legend()
+    os.makedirs(DST_IMG_PATH, exist_ok=True)
     plt.savefig(f"{DST_IMG_PATH}/{dstfilename}.png")
     plt.clf()

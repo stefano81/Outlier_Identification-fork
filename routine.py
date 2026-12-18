@@ -12,8 +12,10 @@ from utils.metrics import calculate_metrics
 from configs.getters import * 
 from configs.run_configs import RunConfig
 from configs.paths import CACHE_PATH
+from utils.seed import set_seed
 
 def train_model(configs : RunConfig, model, criterion, optimizer, train_loader):
+    criterion_ps = get_criterion(configs, reduction="none")
     model.train()
     for e in range(configs.run.epochs):
         for indices, is_outlier, X_batch, y_batch in tqdm(train_loader):
@@ -25,6 +27,12 @@ def train_model(configs : RunConfig, model, criterion, optimizer, train_loader):
             outputs = model(X_batch)
 
             loss = criterion(outputs, y_batch)
+
+            try:
+                sample_loss = criterion_ps(outputs, y_batch)
+                prov4ml.log_metric("Sample_loss", sample_loss.tolist(), prov4ml.Context.TRAINING, step=e)
+            except (ValueError, RuntimeError):
+                pass  # per-sample loss undefined for this model/target shape
 
             loss.backward()
             optimizer.step()
@@ -64,6 +72,8 @@ def main(configs : RunConfig):
 
     pynvml.nvmlInit()
 
+    set_seed(configs.run.seed)
+
     if configs.model.type == "granite": 
         torch.set_default_dtype(torch.bfloat16)
 
@@ -87,7 +97,11 @@ def main(configs : RunConfig):
         optimizer = get_optimizer(configs, model)
 
         train_model(configs, model, criterion, optimizer, train_loader)
-        # torch.save(model, f"final_model_shuffle_{configs.dataset.shuffle}.pth")
+
+        os.makedirs(f"{CACHE_PATH}/models", exist_ok=True)
+        ckpt_path = f"{CACHE_PATH}/models/{configs.model.type}_{configs.dataset.type}_seed{configs.run.seed}_shuffle{configs.dataset.shuffle}.pth"
+        torch.save(model.state_dict(), ckpt_path)
+        print(f"Saved checkpoint to {ckpt_path}")
 
     # configs.dataset.batch_size = 8
     # model = torch.load(f"final_model_shuffle_{configs.dataset.shuffle}.pth", weights_only=False)

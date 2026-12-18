@@ -12,6 +12,7 @@ from configs.getters import *
 from configs.run_configs import RunConfig
 from configs.paths import CACHE_PATH
 from torch_distributed_helper import *
+from utils.seed import set_seed
 
 
 def train_model(configs : RunConfig, model, criterion, optimizer, train_loader):
@@ -54,6 +55,8 @@ def main(configs : RunConfig):
 
     setup()
 
+    set_seed(configs.run.seed)
+
     torch.set_default_dtype(torch.bfloat16)
 
     prov4ml.start_run(
@@ -80,6 +83,14 @@ def main(configs : RunConfig):
     optimizer = get_optimizer(configs, model)
 
     train_model(configs, model, criterion, optimizer, train_loader)
+
+    # TODO: per-sample loss logging is not possible here because the
+    # DeepSpeed engine returns only the aggregated batch loss.
+    os.makedirs(f"{CACHE_PATH}/models", exist_ok=True)
+    try:
+        torch.save(model.state_dict(), f"{CACHE_PATH}/models/{configs.model.type}_{configs.dataset.type}_seed{configs.run.seed}.pth")
+    except Exception as e:
+        print(f"Checkpoint saving failed: {e}")
 
     prov4ml.end_run()
 

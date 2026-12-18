@@ -21,6 +21,8 @@ def main(configs : RunConfig):
     os.environ['HF_HOME'] = CACHE_PATH
     os.environ['HF_DATASETS_CACHE'] = CACHE_PATH
     os.environ['PYTORCH_CUDA_ALLOC_CONF'] = "expandable_segments:True"
+
+    L.seed_everything(configs.run.seed)
     # os.environ['TORCH_CUDA_ARCH_LIST'] = "7.0 7.5 8.0"
 
     prov4ml.start_run(
@@ -53,7 +55,10 @@ def main(configs : RunConfig):
         logger=[], 
     )
     trainer.fit(model=m, train_dataloaders=train_loader)
-    
+
+    os.makedirs(f"{CACHE_PATH}/models", exist_ok=True)
+    trainer.save_checkpoint(f"{CACHE_PATH}/models/{configs.model.type}_{configs.dataset.type}_seed{configs.run.seed}.ckpt")
+
     prov4ml.end_run()
 
     # calculate_metrics(configs)
@@ -64,6 +69,7 @@ class LitAutoEncoder(L.LightningModule):
         super().__init__()
         self.model = get_model(configs)
         self.criterion = get_criterion(configs)
+        self.criterion_ps = get_criterion(configs, reduction="none")
 
     def training_step(self, batch, batch_idx):
         step_time = time.time()
@@ -79,6 +85,11 @@ class LitAutoEncoder(L.LightningModule):
 
             loss = self.criterion(x_hat, y_batch) #/ 30522
 
+        try:
+            sample_loss = self.criterion_ps(x_hat, y_batch)
+            prov4ml.log_metric("Sample_loss", sample_loss.tolist(), prov4ml.Context.TRAINING, step=self.current_epoch)
+        except (ValueError, RuntimeError):
+            pass  # per-sample loss undefined for this model/target shape
 
         # backward_time = time.time()
         # self.manual_backward(loss)
