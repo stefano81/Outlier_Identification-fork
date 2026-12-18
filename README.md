@@ -1,5 +1,14 @@
 # 🚀 Outlier Side-Channel Attacks (IBM Cloudstars)
 
+> **Fork notes (stefano81, Phase 0 fixes).** This fork fixes defects found
+> while preparing the paper revision:
+> - removed a hardcoded HuggingFace token from all loaders — set `HF_TOKEN` instead;
+> - restored the missing `outlier_percentage` config attribute (derived from `outlier_number` when absent) and fixed the detector output filenames that referenced it;
+> - fixed the sample-level evaluation, which compared batch-level ground truth against sample-index predictions (`identification/common.py:get_sample_ground_truth`); also fixed a `[[]] * n` aliasing bug that turned the subsetting cross-epoch intersection into a union;
+> - aligned the HealthCareMagic test split (inputs and outputs now come from the same rows);
+> - added seeding (`run.seed`), per-sample loss logging (`Sample_loss`), checkpoint saving under `$CACHE_PATH/models`, and environment-overridable paths (`OUTLIERS_CACHE_PATH`, `OUTLIERS_IMG_PATH`, `OUTLIERS_CSV_PATH`) so the code runs locally;
+> - added the missing `numpy` import in `lof.py` and `pandas` imports in the identification modules, and corrected the vote-aggregation sort direction.
+
 ## 📌 Overview
 This project aims to analyze how likely a sample is to be used as an attack vector for membership inference attacks without requiring a full training process. 
 
